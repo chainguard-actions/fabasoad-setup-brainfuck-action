@@ -1,3 +1,4 @@
+---
 name: Setup Brainfuck
 author: Yevhen Fabizhevskyi
 description: "This GitHub action installs one of the brainfuck interpreters called brainfucky"
@@ -53,6 +54,7 @@ runs:
       run: ./validate-inputs.sh "${INPUT_VERSION}" "${INPUT_FORCE}"
       shell: sh
       working-directory: ${{ github.action_path }}/src
+
     - name: Collect info
       id: info
       env:
@@ -60,16 +62,19 @@ runs:
       run: ./collect-info.sh "${INPUT_FORCE}"
       shell: sh
       working-directory: "${{ github.action_path }}/src"
+
     - name: Setup Python
       if: steps.info.outputs.bin-installed == 'false' && steps.info.outputs.python-installed == 'false'
       uses: chainguard-actions/actions-setup-python@6e055a15c9b620aae4c8d0a8b85a69f93f1cce70 # v6
       with:
         token: "${{ inputs.github-token }}"
         python-version: "3.14"
+
     - name: Upgrade pip
       if: steps.info.outputs.bin-installed == 'false'
       run: python -m pip install --upgrade pip
       shell: sh
+
     - name: Get latest release
       if: steps.info.outputs.bin-installed == 'false' && inputs.version == 'latest'
       id: latest-release
@@ -78,6 +83,7 @@ runs:
       run: ./get-latest-release.sh "${TARGET_PIP_PACKAGE}"
       shell: sh
       working-directory: "${{ github.action_path }}/src"
+
     - name: Install brainfucky
       if: steps.info.outputs.bin-installed == 'false'
       id: install-brainfucky
@@ -85,6 +91,7 @@ runs:
         VERSION: "${{ case(inputs.version == 'latest', steps.latest-release.outputs.version, inputs.version) }}"
       run: python -m pip install "brainfucky==${VERSION}"
       shell: sh
+
     - name: Print location
       run: |
         . ./logging.sh
